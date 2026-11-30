@@ -79,4 +79,6 @@ struct PercentDamage {
 struct TrueDamage { int operator()(int atk, int) const { return atk; }};
 // clang-format on
 
-template <DamageFormula F> class Combat {};
+template <DamageFormula F> class Combat {
+  [[no_unique_address]] F formula_;
+};
