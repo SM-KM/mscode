@@ -44,3 +44,13 @@ Result floyd_warshall(const Matrix& W, bool trace = false) {
   }
   return {D, pred};
 }
+
+/// Rebuild the path i -> j from the predecessor matrix
+std::vector<int> path(const Result& r, int i, int j) {
+  if (i != j && !r.pred[i][j]) return {};
+  std::vector<int> p{j};
+  // clang-format off
+  while (j != i) { j = *r.pred[i][j]; p.insert(p.begin(), j); }
+  return p;
+  // clang-format on
+}
