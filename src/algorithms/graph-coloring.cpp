@@ -18,3 +18,15 @@ std::vector<int> greedy_coloring(const Adj& g, const std::vector<int>& order) {
   }
   return color;
 }
+
+bool is_proper(const Adj& g, const std::vector<int>& color) {
+    for(int v{0}; v < static_cast<int>(g.size()); ++v)
+	for(int u : g[v]) if(color[u] == color[v]) return false;
+}
+
+
+
+
+
+
+
