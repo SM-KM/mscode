@@ -81,4 +81,12 @@ struct TrueDamage { int operator()(int atk, int) const { return atk; }};
 
 template <DamageFormula F> class Combat {
   [[no_unique_address]] F formula_;
+
+public:
+  explicit Combat(F f = F{}) : formula_{std::move(f)} {}
+  int hit(int atk, int def) const { return formula_(atk, def); };
 };
+
+static_assert(DamageFormula<FlatDamage> && DamageFormula<PercentDamage> &&
+              !DamageFormula<int>);
+static_assert(sizeof(Combat<FlatDamage>) == 1);

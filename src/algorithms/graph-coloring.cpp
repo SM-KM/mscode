@@ -1,3 +1,5 @@
+#include <string>
+#include <string_view>
 #include <vector>
 
 using Adj = std::vector<std::vector<int>>;
@@ -24,6 +26,8 @@ bool is_proper(const Adj& g, const std::vector<int>& color) {
 	for(int u : g[v]) if(color[u] == color[v]) return false;
 }
 
+void show(std::string_view name, const std::vector<int>& color, const Adj& g) {
+}
 
 
 
