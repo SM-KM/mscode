@@ -1,6 +1,9 @@
 #pragma once
 
+#include <algorithm>
+#include <concepts>
 #include <functional>
+#include <memory>
 #include <utility>
 #include <vector>
 
@@ -52,6 +55,35 @@ public:
     ScopedConnection(const ScopedConnection&) = delete;
     ScopedConnection& operator=(const ScopedConnection&) = delete;
     ~ScopedConnection() { c_.disconnect(); };
+};
+
+template<typename Sig> class Signal;
+template<typename... Args>
+class Signal<void(Args...)> {
+    struct Slot { std::size_t id; std::function<void(Args...)> fn;
+	std::shared_ptr<bool> alive; };
+    struct State { std::vector<Slot> slots; std::size_t next{1}; };
+    std::shared_ptr<State> st_ = std::make_shared<State>();
+
+public:
+    template<typename F> requires std::invocable<F&, Args...>
+    [[nodiscard]] Connection connect(F&& f) {
+	auto id = st_->next++;
+	auto alive = std::make_shared<bool>(true);
+	st_->slots.push_back({id, std::forward<F>(f), alive});
+	return Connection{[w = std::weak_ptr<State>(st_), id] {
+	    if(auto s = w.lock()) {
+		auto it = std::ranges::find(s->slots, id, &Slot::id);
+		if(it != s->slots.end()) { *it->alive = false; s->slots.erase(it); }
+	    }
+	}};
+    }
+
+    void emit(Args... args) const {
+	auto snapshot = st_->slots;
+	for(auto& s : snapshot) if (*s.alive) s.fn(args...);
+    }
+    std::size_t size() const { return st_->slots.size(); }
 };
 
 
