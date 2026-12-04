@@ -6,6 +6,7 @@
 #include <concepts>
 #include <memory>
 #include <string_view>
+#include <variant>
 
 /// Strategy makes an algorithm interchangeable, the context holds the whwat to
 /// do, the strategy decide the how
@@ -90,3 +91,27 @@ public:
 static_assert(DamageFormula<FlatDamage> && DamageFormula<PercentDamage> &&
               !DamageFormula<int>);
 static_assert(sizeof(Combat<FlatDamage>) == 1);
+
+/// Closed-set strategy with std::variant
+template <typename S>
+concept SpawnStrategy = requires(const S &s, int level) {
+  { s.spawn_count(level) } -> std::convertible_to<int>;
+};
+
+// clang-format off
+struct Easy { int spawn_count(int level) const { return 2 + level; } };
+struct Normal { int spawn_count(int level) const { return 4 + 2 * level; } };
+struct Hard   { int bonus = 3; int spawn_count(int level) const { return 6 + 3 * level + bonus; } };
+
+template<SpawnStrategy... Ts>
+using AnyDifficulty = std::variant<Ts...>;
+using Difficulty = AnyDifficulty<Easy, Normal, Hard>;
+
+int spawns(const Difficulty& d, int level) {
+    return std::visit([&](const auto& s) { return s.spawn_count(level);  }, d);
+}
+
+
+
+
+
