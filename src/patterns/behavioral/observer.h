@@ -115,18 +115,16 @@ public:
 struct EnemyKilled { std::string enemy; };
 struct LevelCompleted { int level; };
 
-class Achievements {};
+// clang-format off
+class Achievements {
+  int kills_{0};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+public:
+  explicit Achievements(EventBus &bus) {
+    bus.subscribe<EnemyKilled>([this](const EnemyKilled &e) {
+      ++kills_; if (kills_ == 1) { }; if (kills_ == 3) { };
+    });
+    bus.subscribe<LevelCompleted>([] (const LevelCompleted& e){});
+  }
+};
+static_assert(Event<EnemyKilled> && !Event<int>);
