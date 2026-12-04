@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+#include <utility>
 #include <vector>
 
 /// Clasic observer
@@ -23,4 +25,15 @@ public:
 struct HealthChanged { int hp; };
 struct HealthBar final : IObserver<HealthChanged> {
     void on_event(const HealthChanged& e) override {};
+};
+
+/// Signal / slot
+class Connection {
+    std::function<void()> disconnect_;
+
+public:
+    Connection() = default;
+    explicit Connection(std::function<void()> d) : disconnect_{std::move(d)} {}
+    void disconnect() { if(disconnect_) { std::exchange(disconnect_, nullptr)(); } };
+    bool connected() const { return static_cast<bool>(disconnect_); }
 };
