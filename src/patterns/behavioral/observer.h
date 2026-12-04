@@ -4,6 +4,9 @@
 #include <concepts>
 #include <functional>
 #include <memory>
+#include <type_traits>
+#include <typeindex>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -86,9 +89,25 @@ public:
     std::size_t size() const { return st_->slots.size(); }
 };
 
+// clang-format on
+/// Typed event bus
+template <typename E>
+concept Event = std::is_class_v<E> && std::copy_constructible<E>;
+class EventBus {
+  std::unordered_map<std::type_index,
+                     std::vector<std::function<void(const void *)>>>
+      handlers_;
 
+public:
+  template <Event E, std::invocable<const E &> F> void subscribe(F f) {
+    handlers_[typeid(E)].push_back([f = std::move(f)](const void *p) mutable {
+      f(*static_cast<const E *>(p));
+    });
+  }
 
-
-
-
-
+  // clang-format off
+  template <Event E> void publish(const E &e) const {
+    if (auto it = handlers_.find(typeid(E)); it != handlers_.end())
+      for (auto &h : it->second) h(&e);
+  }
+};
