@@ -111,3 +111,22 @@ public:
       for (auto &h : it->second) h(&e);
   }
 };
+
+struct EnemyKilled { std::string enemy; };
+struct LevelCompleted { int level; };
+
+class Achievements {};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
