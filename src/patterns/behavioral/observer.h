@@ -37,3 +37,26 @@ public:
     void disconnect() { if(disconnect_) { std::exchange(disconnect_, nullptr)(); } };
     bool connected() const { return static_cast<bool>(disconnect_); }
 };
+
+class ScopedConnection {
+    Connection c_;
+
+public:
+    ScopedConnection() = default;
+    ScopedConnection(Connection c) : c_{std::move(c)} {}
+    ScopedConnection(ScopedConnection&&) noexcept = default;
+    ScopedConnection& operator=(ScopedConnection& o) noexcept {
+	c_.disconnect(); c_ = std::move(o.c_);
+	return *this;
+    }
+    ScopedConnection(const ScopedConnection&) = delete;
+    ScopedConnection& operator=(const ScopedConnection&) = delete;
+    ~ScopedConnection() { c_.disconnect(); };
+};
+
+
+
+
+
+
+
