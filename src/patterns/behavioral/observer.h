@@ -19,3 +19,8 @@ public:
   // clang-format off
   void notify(const E& e) { auto copy = obs_; for(auto* o : copy) o->on_event(e); };
 };
+
+struct HealthChanged { int hp; };
+struct HealthBar final : IObserver<HealthChanged> {
+    void on_event(const HealthChanged& e) override {};
+};

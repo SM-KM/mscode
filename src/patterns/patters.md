@@ -38,7 +38,7 @@
 - [x] Type Erasure (`std::function`, `std::any`)
 
 ### Behavioral
-- [ ] Strategy
+- [x] Strategy
 - [ ] Observer / Signals-Slots
 - [ ] Command
 - [ ] State
