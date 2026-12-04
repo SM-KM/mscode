@@ -4,7 +4,10 @@
 #include <algorithm>
 #include <cmath>
 #include <concepts>
+#include <functional>
+#include <map>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <variant>
 
@@ -109,6 +112,19 @@ using Difficulty = AnyDifficulty<Easy, Normal, Hard>;
 
 int spawns(const Difficulty& d, int level) {
     return std::visit([&](const auto& s) { return s.spawn_count(level);  }, d);
+}
+
+/// Strategies in the STL: target selection
+struct Unit { std::string name; int hp; float distance; };
+using TargetOrder = std::function<bool(const Unit&, const Unit&)>;
+
+inline const std::map<std::string, TargetOrder, std::less<>>& target_strategies() {
+    static const std::map<std::string, TargetOrder, std::less<>> m {
+	{"weakest", [](const Unit& a, const Unit& b) { return a.hp < b.hp; }},
+	{"nearest", [](const Unit& a, const Unit& b) { return a.distance < b.distance; }},
+	{"alphabetical", [](const Unit& a, const Unit& b){ return a.name < b.name; }}
+    };
+    return m;
 }
 
 
