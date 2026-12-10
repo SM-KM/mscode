@@ -39,7 +39,7 @@
 
 ### Behavioral
 - [x] Strategy
-- [ ] Observer / Signals-Slots
+- [x] Observer / Signals-Slots
 - [ ] Command
 - [ ] State
 - [ ] Template Method
