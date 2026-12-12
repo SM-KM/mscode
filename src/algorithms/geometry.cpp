@@ -1,5 +1,7 @@
-// clang-format off
 #include <algorithm>
+#include <string>
+
+// clang-format off
 struct Point { long long x, y; };
 
 /// > 0; r is left of p->q (counte clockwire) < 0: right (clockwise)
@@ -30,3 +32,11 @@ constexpr bool segments_intersect(Point p1, Point p2, Point p3, Point p4) {
     if(d4 == 0 && on_segment(p1, p2, p4)) return true;
     return false;
 }
+
+
+static_assert(orient({1, 1}, {7, 4}, {3, 5}) == 18);
+
+
+/// Plane sweep
+struct P { double x, y; };
+struct Seg { std::string name; P top, bot; };
