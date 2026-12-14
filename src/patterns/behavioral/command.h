@@ -1,6 +1,8 @@
 #pragma once
 
+#include <concepts>
 #include <string>
+#include <type_traits>
 
 /// Turn a request into an object. Wrap what to do and on what, in an object so
 /// it can be passed around, stored, queued, logged, replayed and undone.
@@ -18,3 +20,7 @@ public:
   virtual std::string name() const = 0;
   virtual bool merge(const Command &) { return false; }
 };
+
+template <typename C>
+concept UndoableCommand =
+    std::derived_from<C, Command> && !std::is_abstract_v<C>;
