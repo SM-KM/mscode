@@ -24,3 +24,11 @@ public:
 template <typename C>
 concept UndoableCommand =
     std::derived_from<C, Command> && !std::is_abstract_v<C>;
+
+class Move final : public Command {
+  Player &p_;
+  int dx_, dy_;
+
+public:
+  Move(Player &p, int dx, int dy) : p_{p}, dx_{dx}, dy_{dy} {}
+};
