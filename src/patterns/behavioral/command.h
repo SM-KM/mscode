@@ -34,5 +34,14 @@ public:
   Move(Player &p, int dx, int dy) : p_{p}, dx_{dx}, dy_{dy} {}
   void execute() override { p_.x += dx_; p_.y += dy_; }
   void undo() override { p_.x -= dx_; p_.y -= dy_; }
+  std::string name() const override {
+    return "Move(" + std::to_string(dx_) + "," + std::to_string(dy_) + ")";
+  }
+  // two Moves of the same player become one undo step
+  bool merge(const Command &other) override {
+    auto *o = dynamic_cast<const Move *>(&other);
+    if (!o || &o->p_ != &p_)
+      return false;
+    dx_ += o->dx_; dy_ += o->dy_; return true; }
   // clang-format on
 };
