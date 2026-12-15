@@ -43,5 +43,14 @@ public:
     if (!o || &o->p_ != &p_)
       return false;
     dx_ += o->dx_; dy_ += o->dy_; return true; }
-  // clang-format on
 };
+
+class PickUpGold final : public Command {
+    Player& p_; int amount_;
+public:
+    PickUpGold(Player& p, int a) : p_{p}, amount_{a} {}
+    void execute() override { p_.gold += amount_; }
+    void undo() override { p_.gold -= amount_; }
+    std::string name() const override { return "PickUpGold(" + std::to_string(amount_) + ")"; }
+};
+// clang-format on
