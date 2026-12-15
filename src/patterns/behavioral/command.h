@@ -30,5 +30,9 @@ class Move final : public Command {
   int dx_, dy_;
 
 public:
+  // clang-format off
   Move(Player &p, int dx, int dy) : p_{p}, dx_{dx}, dy_{dy} {}
+  void execute() override { p_.x += dx_; p_.y += dy_; }
+  void undo() override { p_.x -= dx_; p_.y -= dy_; }
+  // clang-format on
 };
